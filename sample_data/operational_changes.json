@@ -1,0 +1,242 @@
+{
+  "catalog": {
+    "draft": "late-feed",
+    "expected_generation": 1,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "loan-new",
+        "title": "轮椅升降台快装组",
+        "detail": "快装组经改装验收，可以配合短档期入场。",
+        "source": "登记点5",
+        "district": "南区",
+        "category": "安装场地乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "轮椅升降台",
+          "无障碍通行"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000048,
+        "closes": 2051193840,
+        "capacity": 8,
+        "rise_cm": 38.0,
+        "fallback": 21,
+        "quality": 0.95,
+        "flags": []
+      },
+      {
+        "identifier": "loan-training",
+        "operation": "withdraw",
+        "sequence": 2
+      },
+      {
+        "operation": "upsert",
+        "sequence": 0,
+        "identifier": "loan-west",
+        "title": "轮椅升降台驻场组",
+        "detail": "驻场组具备备用蓄电池，单独记录试升耗时。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "安装场地甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "轮椅升降台",
+          "无障碍通行"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "rise_cm": 39.0,
+        "fallback": 21,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "loan-west",
+        "title": "轮椅升降台驻场组",
+        "detail": "驻场组具备备用蓄电池，单独记录试升耗时。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "安装场地甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "轮椅升降台",
+          "无障碍通行"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 8,
+        "rise_cm": 39.0,
+        "fallback": 21,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "loan-west",
+        "title": "轮椅升降台驻场组",
+        "detail": "驻场组具备备用蓄电池，单独记录试升耗时。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "安装场地甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "轮椅升降台",
+          "无障碍通行"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 9,
+        "rise_cm": 39.0,
+        "fallback": 21,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "loan-empty",
+        "title": "轮椅升降台侧移组",
+        "detail": "侧移组适用于入口外侧空间较宽的展厅。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "安装场地乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "轮椅升降台",
+          "无障碍通行"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 1780000000,
+        "capacity": 7,
+        "rise_cm": 37.0,
+        "fallback": 21,
+        "quality": 0.83,
+        "flags": []
+      }
+    ]
+  },
+  "publication": {
+    "draft": "late-feed",
+    "effective_at": 1780000600
+  },
+  "lexicon": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "entries": [
+      {
+        "source": "移动抬升台",
+        "target": "",
+        "priority": 40
+      },
+      {
+        "source": "移动抬升台",
+        "target": "轮椅升降台",
+        "priority": 23
+      },
+      {
+        "source": "无障碍通行",
+        "target": "轮椅升降台",
+        "priority": 12
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rules": [
+      {
+        "kind": "suspend",
+        "selector": "identifier",
+        "subject": "loan-north",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "lift_seal_active"
+      }
+    ]
+  },
+  "observations": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rows": [
+      {
+        "identifier": "loan-new",
+        "field": "setup_minutes",
+        "sampled": 1780000590,
+        "received": 1780000615,
+        "schema": 2,
+        "unit": "min",
+        "value": 7,
+        "origin": "registered"
+      },
+      {
+        "identifier": "loan-central",
+        "field": "setup_minutes",
+        "sampled": 1780000598,
+        "received": 1780000623,
+        "schema": 4,
+        "unit": "s",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "loan-west",
+        "field": "setup_minutes",
+        "sampled": 1780000900,
+        "received": 1780000925,
+        "schema": 2,
+        "unit": "min",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "loan-west",
+        "field": "setup_minutes",
+        "sampled": 1780000612,
+        "received": 1780000608,
+        "schema": 2,
+        "unit": "min",
+        "value": 20,
+        "origin": "registered"
+      },
+      {
+        "identifier": "loan-west",
+        "field": "unmapped_metric",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "min",
+        "value": 1,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "after-feed",
+    "subject": "sample-reader",
+    "text": "移动抬升台",
+    "at": 1780000680,
+    "amount": 2,
+    "rise_cm": 35.0,
+    "limit": 4
+  }
+}
