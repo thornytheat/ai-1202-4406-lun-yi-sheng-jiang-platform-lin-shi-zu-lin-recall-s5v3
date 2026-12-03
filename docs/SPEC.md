@@ -12,11 +12,21 @@
 
 `POST /api/admin/stage` 使用 `draft, expected_generation, changes` 准备增量，`publish` 使用 `draft, effective_at` 签发，`restore` 使用 `target_generation, expected_generation, effective_at` 恢复旧内容并保留当前游标。相同编号和版本的相同操作可重试，提交到旧世代会得到 409。`restrictions` 用 `rules` 全量替换现行限制，包含 `kind, selector, subject, opens, closes, reason`。授权的 `subject` 为 `principal:role`，角色须出现在条目 `audience`。
 
+### 名册改配与身份封存
+
+`identifier` 是器材身份。条目可携带 `config_revision`（默认 1）：当同一身份的 `category` 或 `rise_cm` 在新序列中变化且未显式给出更大的修订号时，系统自动把 `config_revision` 加一。封存、闭锁与收权都按身份记录，`restore` 恢复旧名册时，处于生效窗口内的限制（独立于目录世代）仍按身份压制对应条目，旧名册不能让已闭锁、逾期或收权的器材复活；恢复回执的 `suppressed_identifiers` 与 `hold_scope` 写清实际压制范围。
+
+`stage` 回执除 `rejected` 外还返回 `row_dispositions`，为每个输入行给出逐行去向：`applied`（含落库的 `config_revision`）、`rejected`（带原因）或 `superseded`（同序列相同重放为 `identical_replay`，被更新序列取代为 `newer_sequence_N`）。冲突行、坏行或晚到行只进入去向记录，不能顶替已健康套用的套组；同一 `draft` 重试只回读原草稿，重复 `publish` 不产生新世代。
+
+### 封存令范围裁决
+
+`suspend` 规则可带 `scope_detail`（`specified` 默认，或 `unclear`）。范围不清的封存令不按选择器直接过滤单个条目，而是升级为整批裁决：当改配后实测尚未到达时，系统按 `hold_policy`（`fallback` 或 `hold_batch`）在「整批暂禁」与「按目录兜底签发」之间裁决。回执 `details.hold_decision` 写清 `status`、`actual_scope`（`whole_batch_suspended` 或 `catalog_fallback_only`）、封存来源、待实测身份与实际签发身份；兜底签发只使用目录 `fallback` 分钟，信号来源标记为 `baseline`、原因为 `catalog_fallback_hold`。
+
 ## 检索与在线特征
 
 主通道采用TF-IDF 余弦，只统计可见且通过准入的目录。第二候选来源为 `title_neighborhood`。系统以 `weight / (rrf_floor + rank)` 合并两个通道，原始分数不跨通道直接比较。名次和平分按标识稳定打破。
 
-`observations` 用 `rows` 追加 `setup_minutes`，包含 `identifier, field, sampled, received, schema, unit, value, origin`。`lexicon` 用 `entries` 提交 `source, target, priority, scope`。两者均带 `expected_generation` 与 `effective_at`。第 2 版使用 min，第 1 版的 s 按 `legacy_factor` 转换。采样与交付两时刻都不晚于查询时才可用，并受 `feature_ttl` 约束。在最近一次巡检的同采样分钟内用中位数降低误测影响。
+`observations` 用 `rows` 追加 `setup_minutes`，包含 `identifier, field, sampled, received, schema, unit, value, origin`，并可带 `config_revision`（默认 1）；只有与条目当前 `config_revision` 一致的观测才进入报价，改配前的旧读数会被隔离并回落目录兜底。`lexicon` 用 `entries` 提交 `source, target, priority, scope`。两者均带 `expected_generation` 与 `effective_at`。第 2 版使用 min，第 1 版的 s 按 `legacy_factor` 转换。采样与交付两时刻都不晚于查询时才可用，并受 `feature_ttl` 约束。在最近一次巡检的同采样分钟内用中位数降低误测影响。
 
 ## 签发与反馈
 

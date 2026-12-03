@@ -13,7 +13,10 @@ def active_policy(gates, at, technician):
             technician_principal, role = gate.subject.split(':', 1)
             if technician_principal == technician:
                 audience.add(role)
-        else:
+        elif gate.scope_detail != 'unclear':
+            # An unclear-scope seal cannot name the equipment it fairly blocks,
+            # so it never filters individual entries here; it is escalated to
+            # batch_hold_decision instead.
             suspended[(gate.selector, gate.subject)].append(gate.reason)
     return audience, suspended
 
@@ -69,3 +72,39 @@ def domain_reason(lift, lift_case_demand, settings):
     if lift_case_demand.platform_rise_cm is not None and not lift_case_demand.platform_rise_cm <= lift.platform_rise_cm <= lift_case_demand.platform_rise_cm + settings['lift_adjustment']:
         return 'rise_outside_adjustment'
     return None
+
+
+def unclear_holds(gates, at):
+    """Active suspension seals whose exact equipment scope is not defined."""
+    return tuple(gate for gate in gates
+                 if gate.kind == 'suspend' and gate.scope_detail == 'unclear'
+                 and gate.rental_from <= at < gate.rental_until)
+
+
+def batch_hold_decision(gates, at, entries, signals, settings):
+    """Adjudicate an unclear seal against the evidence actually available.
+
+    The seal's scope is unclear and post-reassignment measurements have not
+    arrived, so the desk chooses between holding the whole batch and issuing
+    catalog-fallback packages. The receipt always states the real scope used.
+    """
+    seals = unclear_holds(gates, at)
+    if not seals:
+        return None
+    measured = [entry for entry in entries
+                if (feature := signals.get(entry.platform_code)) is not None and feature.reason is None]
+    post_reassignment_pending = [entry.platform_code for entry in entries
+                                 if (feature := signals.get(entry.platform_code)) is None or feature.reason is not None]
+    policy = settings.get('hold_policy', 'fallback')
+    hold = policy == 'hold_batch'
+    return {
+        'status': 'batch_held' if hold else 'catalog_fallback_issued',
+        'policy': policy,
+        'seal_reasons': sorted({gate.reason for gate in seals}),
+        'seal_scopes': [{'selector': gate.selector, 'subject': gate.subject,
+                         'opens': gate.rental_from, 'closes': gate.rental_until} for gate in seals],
+        'measured_identifiers': sorted(entry.platform_code for entry in measured),
+        'pending_measurement': sorted(post_reassignment_pending),
+        'actual_scope': 'whole_batch_suspended' if hold else 'catalog_fallback_only',
+        'issued_identifiers': [] if hold else sorted(entry.platform_code for entry in entries),
+    }

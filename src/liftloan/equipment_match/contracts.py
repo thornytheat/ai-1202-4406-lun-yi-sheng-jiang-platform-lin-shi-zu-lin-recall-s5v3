@@ -49,3 +49,4 @@ class EquipmentMatchDecisionInput:
     as_of_receipt: str
     events: tuple[dict, ...]
     control: dict
+    hold: dict | None = None

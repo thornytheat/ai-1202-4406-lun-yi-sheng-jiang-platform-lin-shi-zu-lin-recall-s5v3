@@ -79,6 +79,8 @@ class TestEdition(unittest.TestCase):
         stale = dict(replay, sequence=1)
         attempt = self.run_command('stage', dict(expected_generation=3,draft='resent-legacy',changes=[stale]))
         self.assertEqual(attempt['rejected'], [{'row':1,'reason':'stale_row_sequence'}])
+        self.assertEqual(attempt['row_dispositions'], [
+            {'row':1,'identifier':'loan-new','disposition':'rejected','reason':'stale_row_sequence'}])
 
     def test_future_publication_not_visible_early(self):
         self.initial()

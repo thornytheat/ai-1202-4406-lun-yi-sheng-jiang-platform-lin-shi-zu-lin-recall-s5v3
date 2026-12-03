@@ -23,5 +23,6 @@
   "citations": false,
   "collective_amount": false,
   "lift_adjustment": 14,
-  "measurement_tolerance": 3
+  "measurement_tolerance": 3,
+  "hold_policy": "fallback"
 }

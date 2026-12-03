@@ -28,6 +28,10 @@ class FleetRegisterEntry:
     inspection_grade: float
     equipment_state: tuple[str, ...]
     mounting_partner: str
+    # Identity-scoped configuration generation. The identifier is the equipment
+    # identity; a venue-category or rise reassignment bumps this revision so that
+    # seals keep following the identity and pre-reassignment measurements expire.
+    config_revision: int = 1
 
     @classmethod
     def read(cls, raw):
@@ -45,6 +49,7 @@ class FleetRegisterEntry:
             platform_rise_cm=number(plant_register_row.get(MEASURE), MEASURE), planned_install_minutes=number(plant_register_row.get('fallback'), 'fallback'),
             inspection_grade=number(plant_register_row.get('quality'), 'quality', 0.0, 1.0), equipment_state=words(plant_register_row, 'flags'),
             mounting_partner=key(plant_register_row.get('partner', plant_register_row.get('source')), 'partner'),
+            config_revision=whole(plant_register_row.get('config_revision', 1), 'config_revision', 1, 1_000_000),
         )
 
     @classmethod

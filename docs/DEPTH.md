@@ -28,5 +28,9 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/liftloan/platform_retrieval/matching.py` | `tests/test_platform_retrieval.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/liftloan/platform_retrieval/service.py` | `tests/test_platform_retrieval.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/liftloan/loan_offer/audit.py` | `tests/test_loan_offer.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-55 | 回滚旧名册让已封存器材复活 | 旧条目覆盖现行闭锁/逾期/收权 | 恢复时按器材身份读取生效限制并压制，回执给出 `suppressed_identifiers` | `src/liftloan/fleet_register/changes.py` `src/liftloan/fleet_register/service.py` | `tests/test_seal_and_reassignment.py::TestSealIdentityAcrossRollback::test_restore_keeps_identity_level_seal_on_revived_roster` |
+| TRAP-56 | 同器材改场地类别或升程后沿用旧试升报价 | 改配前的实测分钟进入新报价 | 改配自动递增 `config_revision`，观测按修订号隔离，无新实测时回落目录兜底 | `src/liftloan/fleet_register/changes.py` `src/liftloan/setup_estimates/history.py` | `tests/test_seal_and_reassignment.py::TestReassignmentRevision::test_pre_reassignment_observation_cannot_price_new_quote` |
+| TRAP-57 | 批量草稿里坏行顶替健康套组、重试新增套组 | 冲突/晚到行覆盖套用结果，重试产生重复套组 | 逐行去向 `row_dispositions`，同序列相同重放标记 `identical_replay`，同稿重试回读原草稿 | `src/liftloan/fleet_register/changes.py` | `tests/test_seal_and_reassignment.py::TestBatchDispositions` |
+| TRAP-58 | 封存令范围不清且改配后实测未到 | 范围不清的门误封单个条目或静默放行 | 升级整批裁决，按 `hold_policy` 在整批暂禁与目录兜底签发间选择并写清实际范围 | `src/liftloan/inspection_guard/eligibility.py` `src/liftloan/equipment_match/selection.py` | `tests/test_seal_and_reassignment.py::TestUnclearSealAdjudication` |
 
 版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。

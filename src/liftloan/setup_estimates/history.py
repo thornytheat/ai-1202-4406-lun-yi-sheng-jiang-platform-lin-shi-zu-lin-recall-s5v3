@@ -77,11 +77,18 @@ def live_feature(usable, at, settings):
 
 
 def partition_observations(plant_register_version, requested):
-    """Bridge one edition to the current possible items and drop all unrelated histories."""
+    """Bridge one edition to the current possible items and drop all unrelated histories.
+
+    Observations are bound to an equipment configuration revision. A venue
+    category or rise reassignment opens a new revision, so trial timings
+    collected before the reassignment can never price the new configuration:
+    they are filtered here and the feature falls back to the catalog baseline.
+    """
     lift_candidates = {lift.platform_code: [] for lift in requested}
+    revisions = {lift.platform_code: lift.config_revision for lift in requested}
     for snapshot in plant_register_version.value or ():
         lift_ref = snapshot['platform_code']
-        if lift_ref in lift_candidates:
+        if lift_ref in lift_candidates and snapshot.get('config_revision', 1) == revisions[lift_ref]:
             lift_candidates[lift_ref].append(SetupEstimatesObservation(**snapshot))
     return lift_candidates
 

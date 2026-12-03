@@ -171,6 +171,15 @@
         "opens": 1780000600,
         "closes": 2051193600,
         "reason": "lift_seal_active"
+      },
+      {
+        "kind": "suspend",
+        "selector": "category",
+        "subject": "安装场地乙",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "seal_scope_unclear",
+        "scope_detail": "unclear"
       }
     ]
   },

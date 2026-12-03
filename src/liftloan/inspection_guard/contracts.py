@@ -11,6 +11,9 @@ class InspectionGuardGate:
     rental_from: int
     rental_until: int
     reason: str
+    # An unclear seal does not name a definite equipment scope; the desk must
+    # then adjudicate between holding the whole batch and catalog fallback.
+    scope_detail: str = 'specified'
 
     @classmethod
     def read(cls, raw):
@@ -25,8 +28,13 @@ class InspectionGuardGate:
         closes = whole(plant_register_row.get('closes'), 'closes')
         if opens >= closes:
             raise Problem('invalid_window', 'restriction must have a positive interval')
+        scope_detail = plant_register_row.get('scope_detail', 'specified')
+        if scope_detail not in ('specified', 'unclear'):
+            raise Problem('unknown_scope_detail', 'scope_detail must be specified or unclear')
+        if scope_detail == 'unclear' and kind != 'suspend':
+            raise Problem('unknown_scope_detail', 'only suspension seals may carry an unclear scope')
         return cls(selector, key(plant_register_row.get('subject'), 'subject'), kind, opens, closes,
-                   key(plant_register_row.get('reason'), 'reason'))
+                   key(plant_register_row.get('reason'), 'reason'), scope_detail)
 
 
 @dataclass(frozen=True)

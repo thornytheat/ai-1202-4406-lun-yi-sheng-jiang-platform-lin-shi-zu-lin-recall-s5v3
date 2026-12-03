@@ -3,6 +3,7 @@ from dataclasses import replace
 from itertools import groupby
 from math import log1p
 
+from ..setup_estimates.contracts import SetupEstimatesFeature
 from .contracts import EquipmentMatchDecision, EquipmentMatchLine
 
 
@@ -43,10 +44,32 @@ def diversify(venue_records, limit, per_group, attribute, penalty):
     return hire_order_issued, dict(used)
 
 
+def baseline_candidate(lift_candidate):
+    entry = lift_candidate.entry
+    feature = SetupEstimatesFeature(entry.planned_install_minutes, 'baseline', None,
+                                    'catalog_fallback_hold')
+    return replace(lift_candidate, feature=feature)
+
+
 def plan(lift_candidates, view, settings):
-    if not lift_candidates:
-        return EquipmentMatchDecision(reasons={'no_candidates': 1})
-    return decide(lift_candidates, view, settings)
+    if view.hold is None:
+        if not lift_candidates:
+            return EquipmentMatchDecision(reasons={'no_candidates': 1})
+        return decide(lift_candidates, view, settings)
+    hold = dict(view.hold)
+    if hold['status'] == 'batch_held':
+        # An adjudged whole-batch suspension blocks every package, regardless
+        # of relevance or measured signals; the receipt carries the real scope.
+        return EquipmentMatchDecision((), 'batch_held',
+                    reasons={'batch_held': len(lift_candidates)},
+                    details={'hold_decision': hold})
+    # The seal scope is unclear and post-reassignment readings are missing: the
+    # desk issues against catalog fallback minutes only, never live trial data.
+    fallback_candidates = tuple(baseline_candidate(item) for item in lift_candidates)
+    hold['issued_identifiers'] = sorted(item.platform_code for item in fallback_candidates)
+    decision = decide(fallback_candidates, view, settings)
+    decision.details['hold_decision'] = hold
+    return decision
 
 
 def decide(lift_candidates, view, settings):

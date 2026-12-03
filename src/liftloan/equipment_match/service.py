@@ -9,7 +9,7 @@ class EquipmentMatchDeskDecision:
     def __init__(self, settings):
         self.settings = settings
 
-    def choose(self, lift_entries, lift_hits, elevation_signals, inquiry, lift_case_demand, lift_case, at, platform_events, control=None):
+    def choose(self, lift_entries, lift_hits, elevation_signals, inquiry, lift_case_demand, lift_case, at, platform_events, control=None, hold=None):
         by_identifier = {lift.platform_code: lift for lift in lift_entries}
         lift_candidates = []
         for match in lift_hits:
@@ -19,7 +19,7 @@ class EquipmentMatchDeskDecision:
                 raise Problem('candidate_context_changed', 'inconsistent catalog, retrieval or feature input', 409)
             lift_candidates.append(EquipmentMatchCandidate(item, match, elevation_feature))
         environment = EquipmentMatchDecisionInput(inquiry, lift_case_demand, at, lift_case['limit'], lift_case['subject'],
-                                    lift_case['request_id'], tuple(platform_events), control or {})
+                                    lift_case['request_id'], tuple(platform_events), control or {}, hold)
         hire_order_selection = plan(tuple(lift_candidates), environment, self.settings)
         self.validate(hire_order_selection, by_identifier, environment)
         hire_order_selection.details['allocation_notes'] = explain(hire_order_selection, lift_candidates, environment)

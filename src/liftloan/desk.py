@@ -122,13 +122,22 @@ class LoanDesk:
         platform_events = self.receipts.history(plant_register_transaction, lift_case_demand.actor, lift_case['subject'], when)
         trial = self.experiments
         control = trial.assignment(plant_register_transaction, lift_case, lift_case_demand, when, now) if trial else None
-        picked = self.decider.choose(lift_entries,recall.matches,values,words,lift_case_demand,lift_case,when,platform_events,control)
+        hold = self._hold_decision(plant_register_transaction, when, lift_entries, values)
+        picked = self.decider.choose(lift_entries,recall.matches,values,words,lift_case_demand,lift_case,when,platform_events,control,hold)
         if trial and picked.lines:
             revisions['experiments'] = live['experiments']
             trial.log_display(plant_register_transaction,control,picked.details['routing'],now)
         picked.details['signal_summary'] = selection_counts(values)
         picked.details['signal_freshness'] = freshness(values,self.settings['feature_ttl'])
         return picked
+
+    def _hold_decision(self, plant_register_transaction, at, lift_entries, values):
+        from .inspection_guard.contracts import InspectionGuardGate
+        from .inspection_guard.eligibility import batch_hold_decision
+
+        edition = plant_register_transaction.edition('restrictions', at=at)
+        gates = tuple(InspectionGuardGate(**rule) for rule in edition.value or ())
+        return batch_hold_decision(gates, at, lift_entries, values, self.settings)
 
     def receipt(self, technician, request_id):
         with self.ledger.transaction() as plant_register_transaction:

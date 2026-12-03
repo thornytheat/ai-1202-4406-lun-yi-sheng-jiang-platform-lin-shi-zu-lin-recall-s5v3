@@ -16,6 +16,7 @@ class SetupEstimatesObservation:
     unit: str
     value: float
     origin: str
+    config_revision: int = 1
 
     @classmethod
     def read(cls, raw):
@@ -30,11 +31,12 @@ class SetupEstimatesObservation:
         schema = whole(plant_register_row.get('schema'), 'schema', 1, 100)
         elevation_value = number(plant_register_row.get('value'), 'value')
         return cls(key(plant_register_row.get('identifier'), 'identifier'), sampled, received,
-                   schema, unit, elevation_value, key(plant_register_row.get('origin'), 'origin'))
+                   schema, unit, elevation_value, key(plant_register_row.get('origin'), 'origin'),
+                   whole(plant_register_row.get('config_revision', 1), 'config_revision', 1, 1_000_000))
 
     @property
     def unique_key(self):
-        return self.platform_code, self.sampled, self.received, self.schema, self.origin
+        return self.platform_code, self.sampled, self.received, self.schema, self.origin, self.config_revision
 
 
 @dataclass(frozen=True)
